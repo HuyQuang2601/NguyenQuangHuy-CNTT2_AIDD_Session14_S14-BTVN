@@ -8,3 +8,4 @@
 | 4 | Lập kế hoạch giặt gấp và chờ duyệt | Đề xuất dùng chung hàm tính, thêm cột mặc định 0, giữ giá cũ | Người dùng duyệt kế hoạch trong hội thoại, đã sao lưu và so SHA-256 trước khi chạy bản mới | Làm theo kế hoạch, không sửa giá lịch sử | a14d862 |
 | 5 | Thêm giặt gấp | Cập nhật React, API và SQLite | So 5 phiếu với bản sao, xem ảnh #6 và chạy node --test | Nhận, giá 117.000 đ khớp và đúng ngày hẹn | a14d862 |
 | 6 | Review độc lập, chỉ báo cáo | Phiên mới so e4b4927 với a14d862 | Đọc lại test dùng sổ trống, nhập −1 kg trên Chrome thấy −15.000 đ | Xác nhận cả hai phát hiện | a14d862 (bản được review) |
+| 7 | Xử lý sau review | Khôi phục tạm tính 0 đ khi cân âm, thêm test nâng cấp sổ cũ có phiếu #42 riêng | Chrome hiện 0 đ ở −1 kg, node --test đạt 5/5, build thành công | Agent chọn sửa cả hai vì đây là lỗi hiển thị mới và nguy cơ bỏ sót mất dữ liệu | fb4af89 |

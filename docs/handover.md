@@ -80,6 +80,10 @@ Sau khi duyệt kế hoạch, thêm ô Giặt gấp và nhãn GẤP. React và N
 
 Dừng máy chủ, sao lưu riêng sổ hiện tại. Dùng `git switch --detach a3ba0e2`, chạy `npm ci` và `npm run build`. Nếu chưa có giao dịch mới, sao chép bản dự phòng về đúng DB_PATH rồi chạy `npm start`. Nếu đã có giao dịch mới, không chép đè. Giữ sổ mới vì bản cũ truy vấn được bảng có thêm cột. Đối soát và ghi riêng danh sách phiếu gấp trước khi quay lại vì giao diện cũ không hiện nhãn. Kiểm tra số phiếu, tổng tiền và ngày hẹn trước khi mở quầy. Dùng `git switch main` để trở về nhánh mới rồi build lại.
 
+## Kết quả review độc lập
+
+Phiên review chỉ báo cáo hai điểm. Đã khôi phục tạm tính 0 đ khi nhập −1 kg và kiểm tra trên Chrome. Test nâng cấp tạo bảng chưa có express với phiếu #42 riêng để nhận ra trường hợp mất dữ liệu rồi sinh lại phiếu mẫu. Giá lịch sử 100.000 đ, ngày và trạng thái đều giữ nguyên. Chạy node --test đạt 5/5 kể cả test con. Build thành công.
+
 ## Rủi ro và nợ kỹ thuật
 
 - Bảng trống tự thêm dữ liệu mẫu, có thể làm sai báo cáo khi triển khai cho tiệm mới.
