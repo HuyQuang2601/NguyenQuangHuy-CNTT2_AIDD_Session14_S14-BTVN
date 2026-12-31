@@ -1,25 +1,44 @@
-# Quan ly tiem giat
+# Giặt Là Cô Ba
 
-Phan mem ghi don cho tiem Giat La Co Ba.
+Ứng dụng React, Node.js và SQLite cho quầy nhận đồ. Nhân viên có thể lập phiếu, tìm theo tên hoặc điện thoại, lọc trạng thái và xem doanh thu hôm nay.
 
-## Chay
+## Chạy tại máy
 
-    npm install
-    npm run server
+Cần Node.js 22.13 trở lên và npm. Tại thư mục gốc của repo, chạy
 
-Mo http://localhost:3000
+```sh
+npm install
+npm run build
+npm start
+```
 
-## Chuc nang
+Mở http://localhost:4310. Chạy lại `npm run build` sau khi sửa giao diện. Chạy `node --test` để kiểm tra API với dữ liệu riêng trên cổng 14310.
 
-- Nhap don: ten khach, so dien thoai, so kg, loai dich vu
-- Giam 10% cho don tu 10 kg
-- Trang thai: dang nhan -> dang giat -> da tra
-- Xuat file CSV doanh thu cuoi thang
+- `PORT` đổi cổng máy chủ, mặc định 4310.
+- `DB_PATH` chọn tệp SQLite, mặc định `shop.db` tại gốc dự án. Khi bảng orders trống, ứng dụng tạo bốn phiếu mẫu. Dừng máy chủ và sao lưu tệp trước khi nâng cấp.
+- Khi thử nghiệm, có thể đặt `$env:DB_PATH=':memory:'` trước `npm start` trong PowerShell riêng. Đóng cửa sổ sau khi thử.
 
-## Du lieu
+## Lập và trả phiếu
 
-Luu trong file data.json, muon xoa du lieu thi xoa file nay.
+Nhập tên khách, số điện thoại 10 chữ số bắt đầu bằng 0, dịch vụ và khối lượng trên 0 đến 100 kg. Giao diện nhận bước 0,1 kg.
 
-## Viec con lai
+| Dịch vụ | Mã | Đồng/kg |
+|---|---|---:|
+| Giặt | wash | 15.000 |
+| Giặt sấy | wash_dry | 20.000 |
+| Giặt ủi | wash_iron | 30.000 |
 
-- [ ] in phieu
+Từ 5 kg giảm 10%. Phiếu thường hẹn sau hai ngày.
+
+Mới nhận → Đang giặt → Chờ trả → Đã trả. Chỉ huỷ được khi mới nhận. Doanh thu tính theo ngày thực trả trên máy chủ.
+
+## API
+
+| Phương thức và đường dẫn | Công dụng |
+|---|---|
+| GET /api/orders | Tìm bằng q và lọc theo status |
+| POST /api/orders | Tạo phiếu với customer, phone, service, weight |
+| POST /api/orders/:id/status | Gửi status tiếp theo hoặc cancelled khi mới nhận |
+| GET /api/report | Tổng số phiếu đã trả và doanh thu, chọn date dạng YYYY-MM-DD hoặc mặc định hôm nay |
+
+Xem [bàn giao](docs/handover.md) và [nhật ký giao việc](docs/delegation-log.md).
