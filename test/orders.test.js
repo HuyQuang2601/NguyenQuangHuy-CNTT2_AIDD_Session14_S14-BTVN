@@ -28,3 +28,31 @@ test('discount starts at exactly 5 kg', async (t) => {
     assert.equal((await response.json()).total, total);
   }
 });
+
+test('express pricing, pickup, persistence and legacy defaults', async (t) => {
+  const request = await startShop(t);
+  const initial = await (await request()).json();
+  assert.ok(initial.every(row => row.express === false));
+  assert.equal(initial.find(row => row.id === 4).total, 100000);
+
+  for (const [service, weight, express, total] of [
+    ['wash_dry', 3, true, 78000],
+    ['wash_dry', 5, true, 117000],
+    ['wash', 5, true, 87750],
+    ['wash_iron', 5, true, 175500],
+    ['wash_dry', 5, false, 90000],
+    ['wash_dry', 3, undefined, 60000]
+  ]) {
+    const response = await request('', {...order, service, weight, express});
+    assert.equal(response.status, 201);
+    const saved = await response.json();
+    assert.equal(saved.total, total);
+    assert.equal(saved.express, express ?? false);
+    const days = (Date.parse(saved.pickupDate) - Date.parse(saved.receivedDate)) / 86400000;
+    assert.equal(days, express ? 0 : 2);
+    assert.deepEqual((await (await request()).json())[0], saved);
+    const moved = await request('/' + saved.id + '/status', {status: 'washing'});
+    assert.deepEqual(await moved.json(), {...saved, status: 'washing'});
+  }
+  assert.equal((await request('', {...order, express: 'false'})).status, 400);
+});
