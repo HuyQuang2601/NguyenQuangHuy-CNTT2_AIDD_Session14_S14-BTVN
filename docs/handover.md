@@ -65,6 +65,21 @@ Giữ nguyên phiếu #4 chị Hạnh 100.000 đ. Cô Ba quyết định đối 
 
 Kiểm lại bằng Chrome với SQLite trong bộ nhớ, [tạm tính](evidence/fixed-preview.png) và [phiếu mới](evidence/fixed-saved.png) cùng ghi 90.000 đ. ID #5 ở lần kiểm này thuộc cơ sở dữ liệu tạm.
 
+## Yêu cầu đổi giặt gấp
+
+Sau khi duyệt kế hoạch, thêm ô Giặt gấp và nhãn GẤP. React và Node cùng gọi calculateTotal trong src/pricing.js. Từ 5 kg giảm 10%, sau đó tăng 30% nếu gấp rồi làm tròn một lần. Máy chủ tự tính lại, hẹn ngày nhận hoặc sau hai ngày theo giờ địa phương. POST /api/orders cho phép bỏ express (false), từ chối kiểu khác boolean. Tạo phiếu, lấy danh sách và chuyển trạng thái đều trả express.
+
+### Kiểm tra nâng cấp
+
+1. Dừng tiến trình bản gốc. Sao chép shop.db sang ../shop-before-express.db ngoài repo. Get-FileHash cho cùng SHA-256 ở cả hai tệp.
+2. Khi khởi động, server.js kiểm tra PRAGMA table_info(orders). Chỉ khi thiếu mới thêm express INTEGER NOT NULL DEFAULT 0. Không cập nhật total. Khởi động lại trên cùng tệp vẫn thành công.
+3. Trên Chrome, [tạm tính 117.000 đ](evidence/express-preview.png) khớp [phiếu #6 có nhãn GẤP](evidence/express-saved.png), nhận và hẹn 31/12/2026. Ô chọn được bỏ đánh dấu sau lưu.
+4. Đọc hai tệp SQLite ở chế độ chỉ đọc, ghép theo id. Cả 5 dòng ban đầu khớp từng trường và có express bằng 0. Sau thử có 6 dòng, #5 và #6 là phiếu thử. Test API kiểm thêm ví dụ 3 kg giặt sấy gấp 78.000 đ, ba dịch vụ, ngày hẹn, đọc lại, chuyển trạng thái và kiểu dữ liệu.
+
+### Quay lại bản trước
+
+Dừng máy chủ, sao lưu riêng sổ hiện tại. Dùng `git switch --detach a3ba0e2`, chạy `npm ci` và `npm run build`. Nếu chưa có giao dịch mới, sao chép bản dự phòng về đúng DB_PATH rồi chạy `npm start`. Nếu đã có giao dịch mới, không chép đè. Giữ sổ mới vì bản cũ truy vấn được bảng có thêm cột. Đối soát và ghi riêng danh sách phiếu gấp trước khi quay lại vì giao diện cũ không hiện nhãn. Kiểm tra số phiếu, tổng tiền và ngày hẹn trước khi mở quầy. Dùng `git switch main` để trở về nhánh mới rồi build lại.
+
 ## Rủi ro và nợ kỹ thuật
 
 - Bảng trống tự thêm dữ liệu mẫu, có thể làm sai báo cáo khi triển khai cho tiệm mới.

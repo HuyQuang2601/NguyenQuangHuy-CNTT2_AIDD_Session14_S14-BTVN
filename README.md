@@ -28,7 +28,7 @@ Nhập tên khách, số điện thoại 10 chữ số bắt đầu bằng 0, d�
 | Giặt sấy | wash_dry | 20.000 |
 | Giặt ủi | wash_iron | 30.000 |
 
-Từ 5 kg giảm 10%. Phiếu thường hẹn sau hai ngày.
+Từ 5 kg giảm 10%. Phiếu thường hẹn sau hai ngày. Chọn **Giặt gấp** để cộng 30% sau giảm giá và hẹn trong ngày. Làm tròn đến đồng ở bước cuối. Ví dụ, giặt sấy gấp 3 kg là 78.000 đ và 5 kg là 117.000 đ. Danh sách đánh dấu **GẤP**.
 
 Mới nhận → Đang giặt → Chờ trả → Đã trả. Chỉ huỷ được khi mới nhận. Doanh thu tính theo ngày thực trả trên máy chủ.
 
@@ -37,8 +37,8 @@ Mới nhận → Đang giặt → Chờ trả → Đã trả. Chỉ huỷ đư�
 | Phương thức và đường dẫn | Công dụng |
 |---|---|
 | GET /api/orders | Tìm bằng q và lọc theo status |
-| POST /api/orders | Tạo phiếu với customer, phone, service, weight |
+| POST /api/orders | Tạo phiếu với customer, phone, service, weight và express (boolean, mặc định false) |
 | POST /api/orders/:id/status | Gửi status tiếp theo hoặc cancelled khi mới nhận |
 | GET /api/report | Tổng số phiếu đã trả và doanh thu, chọn date dạng YYYY-MM-DD hoặc mặc định hôm nay |
 
-Xem [bàn giao](docs/handover.md) và [nhật ký giao việc](docs/delegation-log.md).
+Mỗi phiếu trả về có trường `express`. Khi nâng cấp, máy chủ tự thêm cột này nếu thiếu và giữ nguyên giá cũ. Xem [bàn giao](docs/handover.md) và [nhật ký giao việc](docs/delegation-log.md).
