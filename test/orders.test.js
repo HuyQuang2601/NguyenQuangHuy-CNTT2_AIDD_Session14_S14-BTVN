@@ -2,13 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync, unlinkSync, rmdirSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {calculateTotal} from '../src/pricing.js';
 
 async function startShop(t, database = ':memory:') {
   const server = spawn(process.execPath, ['server.js'], {
     env: {...process.env, PORT: '14310', DB_PATH: database},
     stdio: ['ignore', 'pipe', 'inherit']
   });
-  t.after(() => server.kill());
+  t.after(async () => {
+    if (server.exitCode !== null || server.signalCode !== null) return;
+    const closed = once(server, 'close');
+    server.kill();
+    await closed;
+  });
   const [message] = await Promise.race([
     once(server.stdout, 'data'),
     once(server, 'exit').then(() => { throw new Error('Server failed to start'); })
@@ -55,4 +65,35 @@ test('express pricing, pickup, persistence and legacy defaults', async (t) => {
     assert.deepEqual(await moved.json(), {...saved, status: 'washing'});
   }
   assert.equal((await request('', {...order, express: 'false'})).status, 400);
+});
+
+test('invalid weight has no preview charge', () => {
+  assert.equal(calculateTotal('wash', -1), 0);
+});
+
+test('upgrade keeps an existing non-sample order and its historical price', async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'laundry-test-'));
+  const file = join(directory, 'legacy.db');
+  const db = new DatabaseSync(file);
+  db.exec(`CREATE TABLE orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, customer TEXT, phone TEXT,
+    service TEXT, weight REAL, total INTEGER, status TEXT,
+    received_date TEXT, pickup_date TEXT, delivered_date TEXT
+  );
+  INSERT INTO orders VALUES (42, 'Legacy', '0900000000', 'wash_dry', 5,
+    100000, 'ready', '2026-04-10', '2026-04-12', NULL)`);
+  db.close();
+  try {
+    await t.test('read after upgrade', async (child) => {
+      const request = await startShop(child, file);
+      assert.deepEqual(await (await request()).json(), [{
+        ...order, id: 42, customer: 'Legacy', total: 100000, express: false,
+        status: 'ready', receivedDate: '2026-04-10', pickupDate: '2026-04-12',
+        deliveredDate: null
+      }]);
+    });
+  } finally {
+    unlinkSync(file);
+    rmdirSync(directory);
+  }
 });
